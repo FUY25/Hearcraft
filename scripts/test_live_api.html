@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gemini Live API Test</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    body { margin: 20px; background: #f7f7fb; color: #1b1b1f; }
+    .card { max-width: 720px; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.06); }
+    label { display: block; font-weight: 600; margin-top: 12px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #ddd; font-size: 14px; }
+    button { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 0; background: #2865ff; color: #fff; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #e9ecf5; color: #1b1b1f; }
+    pre { background: #0b1020; color: #d8e1ff; padding: 12px; border-radius: 12px; overflow-x: auto; font-size: 12px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Gemini Live API WebSocket Test</h2>
+    <p>This checks whether the Live WebSocket accepts your key and returns <code>setupComplete</code>.</p>
+
+    <label for="key">API Key</label>
+    <input id="key" placeholder="AIza..." autocomplete="off" />
+
+    <label for="model">Model</label>
+    <input id="model" value="models/gemini-2.5-flash-native-audio-preview-12-2025" />
+
+    <label for="modality">Response Modality</label>
+    <input id="modality" value="AUDIO" />
+
+    <div class="row">
+      <button id="connect">Connect & Send Setup</button>
+      <button id="close" class="secondary">Close</button>
+    </div>
+
+    <h3>Log</h3>
+    <pre id="log"></pre>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const keyEl = document.getElementById('key');
+    const modelEl = document.getElementById('model');
+    const modalityEl = document.getElementById('modality');
+    const connectBtn = document.getElementById('connect');
+    const closeBtn = document.getElementById('close');
+
+    let ws = null;
+
+    function log(msg) {
+      logEl.textContent += msg + "\n";
+    }
+
+    connectBtn.addEventListener('click', () => {
+      const key = keyEl.value.trim();
+      const model = modelEl.value.trim();
+      const modality = modalityEl.value.trim() || 'AUDIO';
+
+      if (!key) {
+        log('Missing API key');
+        return;
+      }
+
+      const url = `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=${encodeURIComponent(key)}`;
+      ws = new WebSocket(url);
+
+      ws.onopen = () => {
+        log('WebSocket open');
+        const setup = {
+          setup: {
+            model,
+            generationConfig: {
+              responseModalities: [modality],
+              temperature: 0.2,
+              maxOutputTokens: 256,
+            },
+            systemInstruction: {
+              parts: [{ text: 'You are a short test assistant.' }]
+            }
+          }
+        };
+        ws.send(JSON.stringify(setup));
+        log('Sent setup');
+      };
+
+      ws.onmessage = async (evt) => {
+        let payload = evt.data;
+        if (payload instanceof Blob) {
+          payload = await payload.text();
+        }
+        try {
+          const msg = JSON.parse(payload);
+          if (msg.setupComplete) {
+            log('setupComplete received ✅');
+          } else {
+            log('message: ' + JSON.stringify(msg));
+          }
+        } catch (e) {
+          log('raw message: ' + String(payload));
+        }
+      };
+
+      ws.onerror = (evt) => {
+        log('WebSocket error');
+      };
+
+      ws.onclose = (evt) => {
+        log(`WebSocket closed: code=${evt.code} reason=${evt.reason}`);
+      };
+    });
+
+    closeBtn.addEventListener('click', () => {
+      if (ws) {
+        ws.close();
+        ws = null;
+        log('Closed by user');
+      }
+    });
+  </script>
+</body>
+</html>

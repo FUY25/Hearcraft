@@ -1,0 +1,22 @@
+.DS_Store
+
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdata/
+*.xcuserdatad/
+*.xccheckout
+*.xcscmblueprint
+*.moved-aside
+*.xcarchive
+
+# SwiftPM
+.swiftpm/
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
