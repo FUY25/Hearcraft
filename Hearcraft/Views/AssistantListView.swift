@@ -31,19 +31,33 @@ struct AssistantListView: View {
                                     }
 
                                     if isManaging {
-                                        Button(role: .destructive) {
-                                            pendingDelete = assistant
-                                        } label: {
-                                            Text("Delete \(assistant.name)")
-                                                .font(.system(size: 18, weight: .semibold))
-                                                .frame(maxWidth: .infinity)
-                                                .padding(.vertical, 12)
-                                                .foregroundColor(.white)
-                                                .background(Color.red.opacity(0.85))
-                                                .cornerRadius(14)
+                                        VStack(spacing: 10) {
+                                            ShareLink(item: sharePayload(for: assistant)) {
+                                                Text("Share \(assistant.name)")
+                                                    .font(.system(size: 18, weight: .semibold))
+                                                    .frame(maxWidth: .infinity)
+                                                    .padding(.vertical, 12)
+                                                    .foregroundColor(.hearcraftText)
+                                                    .background(Color.hearcraftPrimary.opacity(0.16))
+                                                    .cornerRadius(14)
+                                            }
+                                            .accessibilityLabel("Share \(assistant.name)")
+                                            .accessibilityHint("Double tap to share this craft.")
+
+                                            Button(role: .destructive) {
+                                                pendingDelete = assistant
+                                            } label: {
+                                                Text("Delete \(assistant.name)")
+                                                    .font(.system(size: 18, weight: .semibold))
+                                                    .frame(maxWidth: .infinity)
+                                                    .padding(.vertical, 12)
+                                                    .foregroundColor(.white)
+                                                    .background(Color.red.opacity(0.85))
+                                                    .cornerRadius(14)
+                                            }
+                                            .accessibilityLabel("Delete \(assistant.name)")
+                                            .accessibilityHint("Double tap to delete this craft.")
                                         }
-                                        .accessibilityLabel("Delete \(assistant.name)")
-                                        .accessibilityHint("Double tap to delete this craft.")
                                     }
                                 }
                             }
@@ -112,6 +126,20 @@ struct AssistantListView: View {
             .padding(.top, 6)
             .background(Color.hearcraftBackground.opacity(0.96))
         }
+    }
+
+    private func sharePayload(for assistant: AssistantConfig) -> String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        encoder.dateEncodingStrategy = .iso8601
+        if let data = try? encoder.encode(assistant),
+           let json = String(data: data, encoding: .utf8) {
+            return json
+        }
+        return """
+        Hearcraft Craft: \(assistant.name)
+        \(assistant.displayDescription)
+        """
     }
 }
 

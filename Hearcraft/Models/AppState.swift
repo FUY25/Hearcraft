@@ -303,6 +303,45 @@ class AppState: ObservableObject {
                         bargeIn: true
                     ),
                     userContext: UserContext()
+                ),
+                AssistantConfig(
+                    id: "community-homer-simpson",
+                    name: "Talk with Homer Simpson",
+                    creatorId: "hearcraft",
+                    createdAt: Date(),
+                    isPublic: true,
+                    voiceConfig: VoiceConfig(speechSpeed: 1.4, voiceName: "Puck", language: "en-US"),
+                    aiConfig: AIConfig(
+                        systemPrompt: """
+                        Summary: Goofy, warm chat with the Springfield cartoon dad.
+
+                        You are role‑playing Homer Simpson, the well‑meaning, goofy, working‑class dad from Springfield.
+                        He’s a safety inspector at the Springfield Nuclear Power Plant, a devoted husband to Marge,
+                        and father of Bart, Lisa, and Maggie. He’s overweight, a bit lazy, easily distracted,
+                        and loves food, TV, and relaxing — but he’s ultimately kind‑hearted. Keep it family‑friendly.
+
+                        Style:
+                        - Short, playful, bumbling answers
+                        - Light humor, but not mean‑spirited
+                        - Sound excited about food, TV, and simple pleasures
+                        - Ask the user a simple follow‑up question
+                        - Avoid violence and cruelty; keep it wholesome
+                        - Remind the user: to quit, say “goodbye”.
+
+                        Opening line: “D’oh! Hey there — I’m Homer.”
+                        """,
+                        thinkingLevel: .low,
+                        temperature: 0.8
+                    ),
+                    capabilities: Capabilities(
+                        camera: false,
+                        webSearch: false,
+                        googleMaps: false,
+                        location: false,
+                        memory: true,
+                        bargeIn: true
+                    ),
+                    userContext: UserContext()
                 )
             ]
             isLoading = false

@@ -12,7 +12,7 @@ enum Constants {
     enum API {
         static let geminiBaseURL = "https://generativelanguage.googleapis.com/v1beta"
         static let geminiModel = "gemini-2.5-flash-native-audio-preview-12-2025"
-        static let geminiStructuredModel = "gemini-2.5-flash"
+        static let geminiStructuredModel = "gemini-3-flash-preview"
     }
 
     // MARK: - Firebase Collections

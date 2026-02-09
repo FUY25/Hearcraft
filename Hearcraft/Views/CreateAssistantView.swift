@@ -16,7 +16,9 @@ struct CreateAssistantView: View {
     @State private var transcriptEntries: [TranscriptEntry] = []
     @State private var isFinalizing = false
     @State private var lastFinishCueAt: Date?
+    @State private var sessionStartedAt: Date?
     @State private var lastLogFileName: String?
+    @State private var lastAssistantAudioAt: Date?
 
     var body: some View {
         ZStack {
@@ -144,6 +146,7 @@ struct CreateAssistantView: View {
         }
 
         geminiService.onAudioReceived = { [weak audioService] data in
+            lastAssistantAudioAt = Date()
             audioService?.playAudio(data: data)
         }
 
@@ -180,6 +183,7 @@ struct CreateAssistantView: View {
                 enableWebSearch: true,
                 allowBargeIn: false
             )
+            sessionStartedAt = Date()
             audioService.setPlaybackRate(appState.userProfile.speechSpeed)
             startRecording()
             try? await geminiService.sendText(
@@ -270,7 +274,8 @@ struct CreateAssistantView: View {
         appendTranscript(role: .user, text: text)
 
         let normalized = VoiceCommandParser.normalized(text)
-        if VoiceCommandParser.containsPhrase(
+        if shouldAllowFinishTrigger(),
+           VoiceCommandParser.containsPhrase(
             normalized,
             phrases: ["finish", "finish and create", "finish create", "finish & create", "i'm done", "im done", "start building"]
         ) {
@@ -309,6 +314,18 @@ struct CreateAssistantView: View {
                 text: "If the user sounds finished or if there was a problem, remind them to say: finish (or say start building)."
             )
         }
+    }
+
+    private func shouldAllowFinishTrigger() -> Bool {
+        guard let sessionStartedAt else { return false }
+        let now = Date()
+        if now.timeIntervalSince(sessionStartedAt) < 30 {
+            return false
+        }
+        if let lastAssistantAudioAt, now.timeIntervalSince(lastAssistantAudioAt) < 8 {
+            return false
+        }
+        return true
     }
 
     private func finalizeCreation() {
